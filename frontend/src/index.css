@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 13px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --bg:            #F7F9FC;
+  --card:          #FFFFFF;
+  --border:        #E5E7EB;
+  --ink:           #111827;
+  --muted:         #6B7280;
+  --primary:       #2563EB;
+  --primary-light: #EFF6FF;
+  --danger:        #EF4444;
+  --success:       #10B981;
+  --shadow:        0 1px 3px rgba(0,0,0,0.08);
+  --shadow-hover:  0 4px 12px rgba(0,0,0,0.10);
+}
+
+.dark {
+  --bg:            #0f0f1a;
+  --card:          #1a1a2e;
+  --border:        rgba(255,255,255,0.10);
+  --ink:           #F9FAFB;
+  --muted:         #9CA3AF;
+  --primary:       #3B82F6;
+  --primary-light: rgba(59,130,246,0.15);
+  --danger:        #F87171;
+  --success:       #34D399;
+  --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  --shadow-hover:  0 8px 32px rgba(0,0,0,0.6);
+}
+
+.t-bg     { background: var(--bg); }
+.t-card   { background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.t-border { border-color: var(--border) !important; }
+.t-ink    { color: var(--ink); }
+.t-muted  { color: var(--muted); }
+.t-primary{ color: var(--primary); }
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 99px; }
+
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+@keyframes fadeIn  { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+
+.fade-in  { animation: fadeIn  0.2s ease forwards; }
+.slide-up { animation: slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+.gradient-text {
+  background: linear-gradient(135deg, #2563EB, #7C3AED);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.dark .gradient-text {
+  background: linear-gradient(135deg, #60A5FA, #A78BFA);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

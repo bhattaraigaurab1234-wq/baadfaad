@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  phone         String?
+  passwordHash  String
+  gender        String?        @default("male")
+  bio           String?        @db.Text
+  phonePrivacy  String?        @default("friends")
+  avatarUrl     String?
+  resetToken    String?
+  resetExpiry   DateTime?
+  isOnline      Boolean        @default(false)
+  lastSeen      DateTime?
+  createdAt     DateTime       @default(now())
+  groups        GroupMember[]
+  expensesPaid  Expense[]
+  shares        ExpenseShare[]
+  notifications Notification[]
+  transactions  Transaction[]  @relation("payer")
+  receipts      Transaction[]  @relation("payee")
+  balancesOwed  Balance[]      @relation("ower")
+  balancesOwing Balance[]      @relation("owee")
+  messagesSent  Message[]
+  dmsSent       DirectMessage[] @relation("dmSender")
+  dmsReceived   DirectMessage[] @relation("dmReceiver")
+  friendsSent   Friendship[]   @relation("requester")
+  friendsRecv   Friendship[]   @relation("addressee")
+}
+
+model Friendship {
+  id          String   @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  requester   User     @relation("requester", fields: [requesterId], references: [id])
+  addressee   User     @relation("addressee", fields: [addresseeId], references: [id])
+  @@unique([requesterId, addresseeId])
+}
+
+model DirectMessage {
+  id         String   @id @default(uuid())
+  senderId   String
+  receiverId String
+  content    String   @db.Text
+  type       String   @default("text")
+  gifUrl     String?  @db.Text
+  status     String   @default("sent")
+  replyToId  String?
+  createdAt  DateTime @default(now())
+  sender     User     @relation("dmSender",   fields: [senderId],   references: [id])
+  receiver   User     @relation("dmReceiver", fields: [receiverId], references: [id])
+}
+
+model Group {
+  id           String        @id @default(uuid())
+  name         String
+  description  String?
+  currency     String        @default("NPR")
+  createdBy    String
+  createdAt    DateTime      @default(now())
+  members      GroupMember[]
+  expenses     Expense[]
+  balances     Balance[]
+  transactions Transaction[]
+  messages     Message[]
+}
+
+model GroupMember {
+  id       String   @id @default(uuid())
+  groupId  String
+  userId   String
+  role     String   @default("member")
+  joinedAt DateTime @default(now())
+  group    Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([groupId, userId])
+}
+
+model Expense {
+  id          String         @id @default(uuid())
+  groupId     String
+  paidById    String
+  title       String
+  totalAmount Decimal        @db.Decimal(10, 2)
+  splitType   String
+  category    String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  paidBy      User           @relation(fields: [paidById], references: [id])
+  shares      ExpenseShare[]
+}
+
+model ExpenseShare {
+  id          String   @id @default(uuid())
+  expenseId   String
+  userId      String
+  shareAmount Decimal  @db.Decimal(10, 2)
+  percentage  Decimal? @db.Decimal(5, 2)
+  isSettled   Boolean  @default(false)
+  expense     Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Balance {
+  id        String   @id @default(uuid())
+  groupId   String
+  owerId    String
+  oweeId    String
+  amount    Decimal  @db.Decimal(10, 2)
+  updatedAt DateTime @updatedAt
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  ower      User     @relation("ower", fields: [owerId], references: [id])
+  owee      User     @relation("owee", fields: [oweeId], references: [id])
+  @@unique([groupId, owerId, oweeId])
+}
+
+model Transaction {
+  id            String    @id @default(uuid())
+  groupId       String
+  payerId       String
+  payeeId       String
+  amount        Decimal   @db.Decimal(10, 2)
+  status        String    @default("pending")
+  paymentMethod String    @default("esewa")
+  esewaRefId    String?
+  esewaTxnId    String?
+  createdAt     DateTime  @default(now())
+  settledAt     DateTime?
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  payer         User      @relation("payer", fields: [payerId], references: [id])
+  payee         User      @relation("payee", fields: [payeeId], references: [id])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  groupId   String
+  userId    String
+  content   String   @db.Text
+  type      String   @default("text")
+  gifUrl    String?  @db.Text
+  createdAt DateTime @default(now())
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  message   String   @db.Text
+  metadata  Json?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
