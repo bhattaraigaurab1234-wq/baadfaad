@@ -55,7 +55,7 @@ export default function Login() {
         <div className="mt-4 t-card rounded-xl p-3 text-xs t-muted">
           <p className="font-semibold t-ink mb-1">Demo credentials</p>
           <p>siwani@baadfaad.demo / demo1234</p>
-          <p>gaurab@baadfaad.demo / demo1234</p>
+         <p>sneha@baadfaad.demo / demo1234</p>
         </div>
       </div>
     </div>

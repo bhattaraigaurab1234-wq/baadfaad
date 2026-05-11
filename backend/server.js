@@ -15,3 +15,6 @@ app.listen(PORT, '0.0.0.0', () => {
   }
   process.exit(1);
 });
+ setInterval(() => {
+  require('https').get('https://baadfaad.onrender.com/api/health', () => {})
+}, 14 * 60 * 1000)
